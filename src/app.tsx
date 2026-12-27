@@ -501,7 +501,15 @@ function App() {
                   分享菜单里的「添加到主屏幕」。
                 </p>
                 <p>
-                  手机需要能访问此应用的 HTTPS 地址。本机地址仅供这台电脑使用。
+                  手机可访问{" "}
+                  <a
+                    href="https://lain-coder.github.io/dieji/"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    迭记网页版
+                  </a>
+                  。不同设备和本机版的数据相互独立，换设备前请导出备份。
                 </p>
               </>
             )}

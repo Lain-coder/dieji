@@ -1,5 +1,5 @@
 # 接续开发
-先读 AGENTS.md 与 PROJECT_STATE.md，确认本仓库根目录。没有远端配置、服务密钥或外部数据库。不要引入旧工程的上下文或真实数据。
+先读 AGENTS.md 与 PROJECT_STATE.md，确认本仓库根目录。远程为 Lain-coder/dieji，无服务密钥或外部数据库。不要引入旧工程的上下文或真实数据。
 - src/model.ts 定义格式、示例、字段合并及恢复校验。记录 ID 与版本号构成快照引用，禁止原地修改旧版本。
 - src/store.ts 管理两个 IndexedDB、事务版本检查和恢复副本。epoch 在恢复时更换，避免历史草稿写入恢复后的工作区。
 - src/app.tsx 为启动、导航、列表、计划和备份。src/editor.tsx 负责表单、确认、附件、冲突与历史。src/app.css 为响应式样式。

@@ -6,4 +6,4 @@
 3. Windows 和 macOS 桌面客户端。
 4. iOS 和 Android 客户端。
 5. 公开注册与发布。
-GitHub 集成、Markdown、通知、模板和 AI 助手仍是候选。GitHub 托管和开源可在明确仓库归属、可见性及许可证后推进，本轮未操作远程服务。
+GitHub 集成、Markdown、通知、模板和 AI 助手仍是候选。仓库 Lain-coder/dieji 使用 MIT 许可，计划通过 Pages 发布静态应用。
