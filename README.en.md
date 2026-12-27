@@ -6,9 +6,11 @@ Dieji is a local-first project notebook for independent developers and small tea
 
 ![Project overview with fictional demo records](docs/overview.png)
 
-## Local v0.2.0 preview
+## Sync in v0.2.0
 
-The public site still runs 0.1. Back up the original workspace via **数据与备份** before upgrading. Unzip the preview and launch `preview.cmd` or `node serve.mjs --preview` at http://127.0.0.1:41741/. This origin is isolated from port 41740 and GitHub Pages. Restore a legacy JSON backup on the first device. Opening v0.2 on the original origin upgrades IndexedDB to version 2. The old app can only restore a JSON backup on a separate origin after that upgrade.
+Open [Dieji](https://lain-coder.github.io/dieji/) on your computer or phone. Back up the original workspace via **数据与备份** before upgrading. Once the update is ready, save changes, close all Dieji tabs and windows, then reopen the same address. Keep your site data. The first launch upgrades the local project database to version 2. To go back to v0.1, use a separate origin and the original JSON backup.
+
+For a separate local installation, unzip the app bundle and launch `preview.cmd` or `node serve.mjs --preview` at http://127.0.0.1:41741/. This origin is isolated from port 41740 and GitHub Pages.
 
 Choose **数据与同步** to export a .dieji.json sync package. Use **从其他设备加入** on a second device to join the same project history. Import a new package to merge changes back. A regular JSON restore starts a separate history and disconnects the current folder. Supported desktop browsers can exchange changes through a dedicated directory, including a locally mirrored cloud folder. Automatic checks are opt-in and run in the foreground. Sync files include unencrypted history and attachments. Share only with trusted people. See the [sync guide in Chinese](docs/SYNC.md).
 

@@ -1,6 +1,6 @@
 # 接续开发
 
-先读 AGENTS.md、PROJECT_STATE.md 和 PLAN.md。当前本地工作在 feature/v0.2-sync。公开源仓库为 Lain-coder/dieji。推送 main 会发布 GitHub Pages，请在用户确认本次发布后再执行。仓库中不保存凭据、用户记录和同步目录。
+先读 AGENTS.md、PROJECT_STATE.md 和 PLAN.md。公开仓库为 Lain-coder/dieji。后续开发从 main 核对最新提交和部署状态。推送 main 会发布 GitHub Pages，请按用户当轮的授权范围执行。仓库中不保存凭据、用户记录和同步目录。
 
 ## 代码入口
 

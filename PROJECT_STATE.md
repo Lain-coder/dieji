@@ -1,6 +1,6 @@
-# 迭记 v0.2.0 · 本地候选版
+# 迭记 v0.2.0
 
-当前工作分支 feature/v0.2-sync，基于 v0.1.0-beta.1（5904564）。此次开发未推送，GitHub Pages 仍为 0.1 公开版。main 推送会自动部署，后续发布需明确授权。
+本版基于 v0.1.0-beta.1（5904564），以 main 和标签 v0.2.0 为准。[GitHub Pages](https://lain-coder.github.io/dieji/) 通过 main 上的 GitHub Actions 构建和部署。发布后在 Actions 核对部署结果和静态资源，后续发布需明确授权。
 
 ## 功能
 React 19、严格 TypeScript、esbuild、IndexedDB 和静态 PWA。六个栏目继续使用原有业务模型。新增同步包合并、桌面目录同步、待发队列、附件内容去重、多窗口协调与冲突处理。对象存储驱动使用可替换的条件读写接口，仅做模拟测试。没有外部服务或用户账号。
@@ -13,4 +13,4 @@ npm run build、npm test、node update-test.mjs、node install-test.mjs。自动
 
 本地 Chrome 验收通过。0.1 项目、附件及确认快照在缓存升级后断网启动，导出 JSON 与升级前逐项一致，快照下载内容匹配。已验证迁移写入失败回滚、拒绝目录授权、接口缺失降级、跨浏览器离线冲突与重放。使用旧版 dist 时附加运行 `node update-test.mjs <旧版dist目录>`。示例和正式库继续隔离。
 
-候选版从独立构建目录提供 41741 预览，请按 README 使用 preview.cmd。工作区根目录的旧版 dist 如仍在为 41740 提供服务，构建前先隔离目录，避免影响原环境。
+使用 preview.cmd 可在 41741 独立预览。工作区根目录的旧版 dist 如仍在为 41740 提供服务，构建前先隔离目录，避免影响原环境。
