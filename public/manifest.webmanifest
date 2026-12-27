@@ -2,7 +2,6 @@
   "name": "迭记",
   "short_name": "迭记",
   "description": "追溯项目从讨论到交付的每一次迭代",
-  "id": "./",
   "start_url": "./",
   "scope": "./",
   "lang": "zh-CN",

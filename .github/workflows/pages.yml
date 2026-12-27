@@ -22,6 +22,8 @@ jobs:
           node-version: 24
       - run: npm ci --ignore-scripts
       - run: npm run build
+        env:
+          DIEJI_BASE_PATH: /dieji/
       - name: Test offline persistence and cache upgrades
         run: |
           node serve.mjs &

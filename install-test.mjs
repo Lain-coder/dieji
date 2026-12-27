@@ -1,7 +1,10 @@
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-const url = "http://127.0.0.1:41740/";
+const published = process.argv.includes("--pages");
+const url = published
+  ? "https://lain-coder.github.io/dieji/"
+  : "http://127.0.0.1:41740/";
 fs.mkdirSync("work", { recursive: true });
 fs.mkdirSync("outputs", { recursive: true });
 const profile = fs.mkdtempSync("work/install-");
@@ -17,7 +20,9 @@ const session = await context.newCDPSession(page);
 const app = { manifestId: url };
 let installed = false;
 try {
-  await page.goto(url);
+  const response = await page.goto(url);
+  assert.equal(response.status(), 200);
+  assert.equal(page.url(), url);
   await page.getByText("体验示例项目").click();
   await page.getByText("当前任务").waitFor();
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
@@ -25,7 +30,8 @@ try {
     (await session.send("Page.getInstallabilityErrors")).installabilityErrors,
     [],
   );
-  await session.send("PWA.install", app);
+  assert.equal((await session.send("Page.getAppId")).appId, url);
+  await session.send("PWA.install", { ...app, installUrlOrBundleUrl: url });
   installed = true;
   await session.send("PWA.changeAppUserSettings", {
     ...app,
@@ -45,7 +51,19 @@ try {
       origin: location.origin,
     })),
   );
-  await launched.screenshot({ path: "outputs/standalone.png" });
+  await launched.screenshot({
+    path: published ? "outputs/pages-desktop.png" : "outputs/standalone.png",
+  });
+  await context.setOffline(true);
+  await launched.reload();
+  await launched.getByText("当前任务").waitFor();
+  assert.equal(
+    await launched.evaluate(
+      async () => (await navigator.serviceWorker.ready).scope,
+    ),
+    url,
+  );
+  console.log("PASS offline installed window", url);
 } finally {
   try {
     if (installed) await session.send("PWA.uninstall", app);

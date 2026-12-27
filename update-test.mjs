@@ -4,7 +4,13 @@ import { chromium } from "playwright";
 import assert from "node:assert/strict";
 let generation = "one";
 const app = createServer((req, res) => {
-  const key = req.url === "/" ? "index.html" : req.url.slice(1);
+  if (req.url === "/watch") {
+    res.writeHead(200, { "Content-Type": "text/html" });
+    res.end("<title>observer</title>");
+    return;
+  }
+  const key =
+    req.url === "/dieji/" ? "index.html" : req.url.slice("/dieji/".length);
   if (
     !/^(app\.(css|js)|index\.html|manifest\.webmanifest|sw\.js|\d+\.png)$/.test(
       key,
@@ -32,7 +38,7 @@ const app = createServer((req, res) => {
   res.end(body);
 });
 await new Promise((resolve) => app.listen(0, "127.0.0.1", resolve));
-const url = "http://127.0.0.1:" + app.address().port + "/";
+const url = "http://127.0.0.1:" + app.address().port + "/dieji/";
 const browser = await chromium.launch({ channel: "chrome" });
 try {
   const context = await browser.newContext();
@@ -43,6 +49,8 @@ try {
   await p.getByText("当前任务").waitFor();
   await p.waitForFunction(() => navigator.serviceWorker.controller);
   assert.equal(await p.title(), "one");
+  const session = await context.newCDPSession(p);
+  assert.equal((await session.send("Page.getAppId")).appId, url);
   generation = "two";
   await p.evaluate(async () => {
     await (await navigator.serviceWorker.ready).update();
@@ -51,7 +59,20 @@ try {
     async () => !!(await navigator.serviceWorker.ready).waiting,
   );
   assert.equal(await p.title(), "one");
+  // The cache is populated during install, before the new worker is active.
+  const observer = await context.newPage();
+  await observer.goto(new URL("/watch", url).href);
   await p.close();
+  await observer.waitForFunction(async () => {
+    const reg = await navigator.serviceWorker.getRegistration("/dieji/");
+    return (
+      reg?.active?.state === "activated" &&
+      !reg.waiting &&
+      !reg.installing &&
+      !(await caches.keys()).includes("dieji-shell-one")
+    );
+  });
+  await observer.close();
   const next = await context.newPage();
   await next.goto(url);
   await next.waitForFunction(async () =>

@@ -42,3 +42,9 @@
 ## 源码开发
 
 源码目录运行 `npm ci`、`npm run build`、`npm start`。保持服务运行，在另一终端运行 `npm test`、`node update-test.mjs`。本机需安装 Chrome。另可手动运行 `node install-test.mjs`，会在临时配置中实际安装、打开和卸载应用。测试截图在 outputs 下，记录全部为虚构。依赖许可见 THIRD_PARTY_NOTICES.md。
+
+## 自托管
+
+将 dist/ 的内容托管到支持 HTTPS 的独立站点，保留目录结构。默认使用相对启动地址，若固定部署在子目录，构建前可设置 DIEJI_BASE_PATH，例如 /dieji/。应用 ID 按站点根路径解析。更改已发布的 ID 可能导致浏览器将其识别为新应用。
+
+项目的 Pages 构建只发布静态前端。可在本机用 `node install-test.mjs --pages` 对官方站点执行临时配置的 Chrome 安装和断网验证。站点来源决定存储边界，同域名不同路径共享该边界，请勿在同一来源托管不可信脚本。

@@ -3,6 +3,15 @@ import { PNG } from "pngjs";
 import { createHash } from "node:crypto";
 import { cpSync, readFileSync, writeFileSync, readdirSync } from "node:fs";
 cpSync("public", "dist", { recursive: true });
+// Manifest IDs resolve against the origin. A relative start_url alone also works on custom paths.
+if (process.env.DIEJI_BASE_PATH) {
+  const path = process.env.DIEJI_BASE_PATH;
+  if (!/^\/(?:[A-Za-z0-9_-]+\/)*$/.test(path))
+    throw Error("Invalid DIEJI_BASE_PATH");
+  const file = "dist/manifest.webmanifest";
+  const manifest = JSON.parse(readFileSync(file, "utf8"));
+  writeFileSync(file, JSON.stringify({ ...manifest, id: path }, null, 2));
+}
 await build({
   entryPoints: ["src/app.tsx"],
   bundle: true,
