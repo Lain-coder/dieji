@@ -970,3 +970,92 @@ article p {
     transition: none !important;
   }
 }
+.sync {
+  display: grid;
+  gap: 20px;
+}
+.sync section {
+  border-top: 1px solid var(--border);
+  padding-top: 18px;
+}
+.sync p {
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+.sync small {
+  display: block;
+  line-height: 1.7;
+}
+.syncStatus,
+.syncActions,
+.sync h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.syncStatus > svg {
+  width: 24px;
+  height: 24px;
+  color: var(--accent);
+  margin-right: 4px;
+}
+.syncActions {
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+.syncActions > * {
+  min-height: 40px;
+}
+.preview {
+  background: var(--top);
+  padding: 14px;
+  margin-top: 12px;
+  border-radius: 9px;
+}
+.preview p {
+  margin-top: 5px;
+}
+.issues section {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+.choiceValue {
+  justify-content: space-between;
+  white-space: pre-wrap;
+  background: var(--bg);
+  padding: 12px;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+.choiceValue b {
+  flex: none;
+  font-weight: 500;
+  color: var(--accent);
+}
+.alertDot,
+.syncNotice,
+.issues h3 {
+  color: #e8bd78;
+}
+.syncNotice {
+  margin-bottom: 18px;
+  background: var(--card);
+}
+.welcomeSync {
+  margin-top: 5px;
+}
+@media (max-width: 480px) {
+  .syncActions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .syncActions > * {
+    padding: 6px;
+    font-size: 13px;
+  }
+  .sync .choiceValue {
+    font-size: 13px;
+  }
+}

@@ -33,7 +33,8 @@ export const server = createServer(async (req, res) => {
     res.end("Run npm run build first");
   }
 });
-const url = "http://127.0.0.1:41740/";
+const port = process.argv.includes("--preview") ? 41741 : 41740;
+const url = "http://127.0.0.1:" + port + "/";
 function ready() {
   console.log("迭记  " + url);
   if (process.argv.includes("--open") && process.platform === "win32")
@@ -52,7 +53,7 @@ server.on("error", async (error) => {
       }
     } catch {}
   }
-  console.error("启动失败，请检查本地端口 41740。", error.message);
+  console.error("启动失败，请检查本地端口 " + port, error.message);
   process.exitCode = 1;
 });
-server.listen(41740, "127.0.0.1", ready);
+server.listen(port, "127.0.0.1", ready);

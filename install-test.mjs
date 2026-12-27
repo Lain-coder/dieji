@@ -4,7 +4,9 @@ import fs from "node:fs";
 const published = process.argv.includes("--pages");
 const url = published
   ? "https://lain-coder.github.io/dieji/"
-  : "http://127.0.0.1:41740/";
+  : process.env.DIEJI_PREVIEW === "1"
+    ? "http://127.0.0.1:41741/"
+    : "http://127.0.0.1:41740/";
 fs.mkdirSync("work", { recursive: true });
 fs.mkdirSync("outputs", { recursive: true });
 const profile = fs.mkdtempSync("work/install-");

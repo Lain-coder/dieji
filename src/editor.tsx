@@ -21,6 +21,7 @@ import {
   type Version,
   type EventLog,
 } from "./model";
+import { same } from "./sync/protocol";
 export const stamp = (iso: string) =>
   new Date(iso).toLocaleString("zh-CN", {
     year: "numeric",
@@ -298,7 +299,11 @@ export function Editor({
               throw Error("关联资料尚未采用版本，请先选择采用版本。");
             if (
               asset.f.current !== shown?.f.current ||
-              asset.f.title !== shown?.f.title
+              asset.f.title !== shown?.f.title ||
+              !same(
+                asset.versions.find((v) => v.label === asset.f.current),
+                shown.versions.find((v) => v.label === shown.f.current),
+              )
             )
               throw Error("关联资料已更新，请重新打开核对版本。");
             return { id: key, title: asset.f.title, label: asset.f.current };

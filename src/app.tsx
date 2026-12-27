@@ -35,7 +35,7 @@ import {
   Link2,
   Milestone,
   MessageCircle,
-  Check,
+  FolderSync,
   RefreshCw,
 } from "lucide-react";
 import {
@@ -49,7 +49,8 @@ import {
   type Space,
   type Kind,
 } from "./model";
-import { read, write } from "./store";
+import { read, write, subscribe, recoveryCopy } from "./store";
+import { SyncPanel, useSync } from "./sync/panel";
 import { Editor, Modal, message, stamp } from "./editor";
 import "./app.css";
 const pages = [
@@ -108,7 +109,7 @@ function App() {
     [busy, setBusy] = useState(false);
   const [page, go] = useState(0),
     [panel, show] = useState(""),
-    [edit, open] = useState<Item>(),
+    [edit, setEditing] = useState<Item>(),
     [menu, toggle] = useState(false),
     [plan, schedule] = useState(false);
   const [query, search] = useState(""),
@@ -123,9 +124,22 @@ function App() {
     [stale, changed] = useState(false);
   const [restore, preview] = useState<Space>(),
     [saved, mark] = useState("");
+  const [failedStartup, startupFailure] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const demo = space?.scope === "demo",
     scope = space?.scope || "local";
+  const sync = useSync(space, setSpace, !!edit || !!panel || busy);
+  function open(record?: Item) {
+    if (
+      record &&
+      sync.active?.view.conflicts.some((c) => c.entity === record.id)
+    ) {
+      setEditing(undefined);
+      show("sync");
+      return;
+    }
+    setEditing(record);
+  }
   function navigate(p: number) {
     go(p);
     search("");
@@ -176,7 +190,10 @@ function App() {
   }
   useEffect(() => {
     void run(async () => {
-      const local = await read("local");
+      const local = await read("local").catch((e) => {
+        startupFailure(true);
+        throw e;
+      });
       existsSet(!!local);
       let k;
       try {
@@ -230,7 +247,13 @@ function App() {
           .catch((e) => fail(message(e)));
     };
     window.addEventListener("focus", refresh);
-    return () => window.removeEventListener("focus", refresh);
+    const unsubscribe = subscribe(refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+      unsubscribe();
+    };
   }, [space, edit, panel]);
   useEffect(() => {
     function keyboard(e: KeyboardEvent) {
@@ -355,6 +378,7 @@ function App() {
               {
                 create: "创建本地项目",
                 backup: "数据与备份",
+                sync: "数据与同步",
                 switch: "切换工作区",
                 install: "安装迭记",
               } as Record<string, string>
@@ -419,15 +443,50 @@ function App() {
                   <BookOpen />
                   体验示例项目
                 </button>
+                {!exists && (
+                  <button
+                    onClick={() => {
+                      setSpace(undefined);
+                      remember();
+                      show("sync");
+                    }}
+                  >
+                    <FolderSync />
+                    从其他设备加入
+                  </button>
+                )}
                 <p>两个工作区的记录与备份相互独立。</p>
               </>
+            )}
+            {panel === "sync" && !demo && (
+              <SyncPanel
+                data={sync.active}
+                hasProject={!!space}
+                error={sync.error}
+                warn={sync.warn}
+                update={(s) => {
+                  if (!space) enter(s);
+                  else {
+                    setSpace(s);
+                    changed(false);
+                  }
+                }}
+                run={run}
+                busy={busy}
+              />
             )}
             {panel === "backup" && (
               <>
                 <p>
-                  {demo ? "示例" : "正式"}
-                  项目仅保存在当前浏览器。清除网站数据会丢失记录，请定期导出。备份含附件和评论，请妥善保管。
+                  {demo ? "示例" : "正式"}项目的 JSON
+                  备份包含当前记录、附件和评论，不含连接授权与同步分支。请定期导出并妥善保管。
+                  {!demo && "跨设备合并请使用「数据与同步」中的同步包。"}
                 </p>
+                {sync.active?.view.conflicts.length ? (
+                  <p role="alert">
+                    有未处理的冲突。完整保留所有版本请导出同步包。
+                  </p>
+                ) : null}
                 {space && (
                   <button
                     className="outline"
@@ -454,6 +513,11 @@ function App() {
                 )}
                 {restore && (
                   <section>
+                    {!demo && (
+                      <p>
+                        恢复会创建独立分支，并断开原同步连接。原目录不会被修改。
+                      </p>
+                    )}
                     <h3>
                       {restore.items.find((x) => x.kind === "project")!.f.title}
                     </h3>
@@ -509,7 +573,8 @@ function App() {
                   >
                     迭记网页版
                   </a>
-                  。不同设备和本机版的数据相互独立，换设备前请导出备份。
+                  。不同地址的本地数据相互独立。跨版本迁移请先导出
+                  JSON，同步包仅用于支持同步的版本。
                 </p>
               </>
             )}
@@ -560,6 +625,21 @@ function App() {
               安装迭记
             </button>
           </div>
+          {failedStartup && (
+            <button
+              className="outline"
+              disabled={busy}
+              onClick={() => run(async () => backup(await recoveryCopy()))}
+            >
+              导出迁移前的原始数据
+            </button>
+          )}
+          {!exists && (
+            <button className="welcomeSync" onClick={() => show("sync")}>
+              <FolderSync />
+              从其他设备加入
+            </button>
+          )}
           {!panel && warning}
           {dialogs}
         </div>
@@ -608,6 +688,9 @@ function App() {
             </small>
           )}
         </span>
+        {sync.active?.view.conflicts.some((c) => c.entity === x.id) && (
+          <small className="alertDot">待处理冲突</small>
+        )}
         {t && notes.some((n) => n.f.task === x.id) && <Link2 className="sub" />}
         {t && (
           <>
@@ -740,6 +823,21 @@ function App() {
           })}
         </nav>
         <div className="bottom">
+          {!demo && (
+            <button
+              aria-label="数据与同步"
+              onClick={() => {
+                toggle(false);
+                show("sync");
+              }}
+            >
+              <FolderSync />
+              数据与同步
+              {sync.active?.view.conflicts.length ? (
+                <b className="alertDot">{sync.active.view.conflicts.length}</b>
+              ) : null}
+            </button>
+          )}
           <button
             onClick={() => {
               toggle(false);
@@ -783,10 +881,20 @@ function App() {
           <span />
           <small
             className="save"
-            title={offline ? "离线工作 · 已保存到本机" : "已保存到本机"}
+            title={
+              sync.status
+                ? "已保存到本机 · " + sync.status
+                : offline
+                  ? "离线工作 · 已保存到本机"
+                  : "已保存到本机"
+            }
           >
             {offline ? <CloudOff /> : <CheckCheck />}
-            {offline ? "离线 · 已保存" : saved || "已保存到本机"}
+            {sync.status
+              ? "已保存 · " + sync.status
+              : offline
+                ? "离线 · 已保存"
+                : saved || "已保存到本机"}
           </small>
           <button className="primary" title="快捷键 N" onClick={add}>
             <Plus />
@@ -794,6 +902,13 @@ function App() {
           </button>
         </header>
         <div className="content">
+          {(sync.active?.view.conflicts.length || sync.error) && !demo ? (
+            <button className="syncNotice" onClick={() => show("sync")}>
+              <FolderSync />
+              {sync.status} · 查看数据与同步
+              <ChevronRight />
+            </button>
+          ) : null}
           {!panel && warning}
           {update && <p>有新版本，请保存后关闭全部迭记窗口再打开。</p>}
           {stale && !edit && (
@@ -855,7 +970,7 @@ function App() {
                   ))}
                 </div>
                 <div className="legend">
-                  {states.map((s, i) => (
+                  {states.map((s) => (
                     <button
                       key={s}
                       onClick={() => {

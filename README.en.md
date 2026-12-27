@@ -1,10 +1,16 @@
 # Dieji · 迭记
 
-[Open Dieji](https://lain-coder.github.io/dieji/) · [中文](README.md) · [MIT](LICENSE)
+[Public version](https://lain-coder.github.io/dieji/) · [中文](README.md) · [MIT](LICENSE)
 
 Dieji is a local-first project notebook for independent developers and small teams. Follow a task back to the discussion that shaped it and see the exact material version used when the decision was confirmed. The current interface is in Simplified Chinese.
 
 ![Project overview with fictional demo records](docs/overview.png)
+
+## Local v0.2.0 preview
+
+The public site still runs 0.1. Back up the original workspace via **数据与备份** before upgrading. Unzip the preview and launch `preview.cmd` or `node serve.mjs --preview` at http://127.0.0.1:41741/. This origin is isolated from port 41740 and GitHub Pages. Restore a legacy JSON backup on the first device. Opening v0.2 on the original origin upgrades IndexedDB to version 2. The old app can only restore a JSON backup on a separate origin after that upgrade.
+
+Choose **数据与同步** to export a .dieji.json sync package. Use **从其他设备加入** on a second device to join the same project history. Import a new package to merge changes back. A regular JSON restore starts a separate history and disconnects the current folder. Supported desktop browsers can exchange changes through a dedicated directory, including a locally mirrored cloud folder. Automatic checks are opt-in and run in the foreground. Sync files include unencrypted history and attachments. Share only with trusted people. See the [sync guide in Chinese](docs/SYNC.md).
 
 ## Try it
 
@@ -14,6 +20,6 @@ Your data stays in the current browser profile and origin. There is no account o
 
 ## Development
 
-Use Node.js 22+ with npm. Run `npm ci`, `npm run build`, then `npm start`. Open http://127.0.0.1:41740/ and run `npm test` and `node update-test.mjs` in a second terminal with Chrome installed. Host the contents of dist/ on a dedicated HTTPS origin for your own installation.
+Use Node.js 22+ with npm. Run `npm ci`, `npm run build`, then `npm start`. Open http://127.0.0.1:41740/ and run `npm test` and `node update-test.mjs` in a second terminal with Chrome installed. For a separate preview run `node serve.mjs --preview` and set `DIEJI_PREVIEW=1` in the test terminal. Run `node update-test.mjs <path-to-old-dist>` to check migration from 0.1. Host the contents of dist/ on a dedicated HTTPS origin for your own installation.
 
 [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Roadmap](PLAN.md) · [Dependency notices](THIRD_PARTY_NOTICES.md)

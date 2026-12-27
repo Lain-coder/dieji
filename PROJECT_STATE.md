@@ -1,10 +1,16 @@
-# 迭记 0.1.0 · 第一阶段本地版
+# 迭记 v0.2.0 · 本地候选版
 
-2026-12-27 在 Windows 本机完成。独立 Git 仓库，公开仓库 Lain-coder/dieji，Pages 由 main 分支构建发布。只读核对参考提交 759102b 的组件、状态流转、冲突比较、资料快照及主题。新应用不依赖原工程，没有沿用账号、数据库或凭据。
+当前工作分支 feature/v0.2-sync，基于 v0.1.0-beta.1（5904564）。此次开发未推送，GitHub Pages 仍为 0.1 公开版。main 推送会自动部署，后续发布需明确授权。
 
-## 已交付
-React 19 + TypeScript 5.9 + esbuild，六个栏目，静态 PWA。使用 Node 运行本地只读服务，数据仅存在浏览器。示例及正式库分别为 dieji-v1-demo 与 dieji-v1-local，偏好键 dieji:last:v1。离线外壳前缀 dieji-shell-，备份格式 dieji-1。默认只保留上次恢复前的一份副本。
-## 已验证
-严格类型检查、静态构建、桌面与手机视口、端到端操作、Chrome 安装卸载与 standalone、离线重启、缓存升级、冲突与恢复均通过。可按 README.md 复验。
-## 当前限制
-手机为 Chrome 触控与视口模拟验证，未进行 iOS / Android 真机安装。无云端同步和身份认证。单附件 10 MiB，全量项目快照写入，适合轻量使用。外部链接内容没有离线副本。浏览器数据可能被清理，必须定期导出。
+## 功能
+React 19、严格 TypeScript、esbuild、IndexedDB 和静态 PWA。六个栏目继续使用原有业务模型。新增同步包合并、桌面目录同步、待发队列、附件内容去重、多窗口协调与冲突处理。对象存储驱动使用可替换的条件读写接口，仅做模拟测试。没有外部服务或用户账号。
+
+## 存储与回退
+正式库 dieji-v1-local 升为 IndexedDB 版本 2，示例库 dieji-v1-demo 保持版本 1。工作区 JSON 格式 dieji-1，交换包 dieji-sync-1。旧程序无法直接访问已升级的库。先导出 JSON，用独立来源测试回退，禁止删除实际用户库。详细规则见 docs/SYNC.md。
+
+## 验证
+npm run build、npm test、node update-test.mjs、node install-test.mjs。自动化使用临时 Chrome，目录测试使用浏览器私有文件系统。尚未验证真实网盘客户端、手机真机和第三方 OAuth。部署路径 /dieji/ 需设置 DIEJI_BASE_PATH。
+
+本地 Chrome 验收通过。0.1 项目、附件及确认快照在缓存升级后断网启动，导出 JSON 与升级前逐项一致，快照下载内容匹配。已验证迁移写入失败回滚、拒绝目录授权、接口缺失降级、跨浏览器离线冲突与重放。使用旧版 dist 时附加运行 `node update-test.mjs <旧版dist目录>`。示例和正式库继续隔离。
+
+候选版从独立构建目录提供 41741 预览，请按 README 使用 preview.cmd。工作区根目录的旧版 dist 如仍在为 41740 提供服务，构建前先隔离目录，避免影响原环境。

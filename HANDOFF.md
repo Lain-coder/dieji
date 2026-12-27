@@ -1,8 +1,17 @@
 # 接续开发
-先读 AGENTS.md 与 PROJECT_STATE.md，确认本仓库根目录。远程为 Lain-coder/dieji，无服务密钥或外部数据库。不要引入旧工程的上下文或真实数据。
-- src/model.ts 定义格式、示例、字段合并及恢复校验。记录 ID 与版本号构成快照引用，禁止原地修改旧版本。
-- src/store.ts 管理两个 IndexedDB、事务版本检查和恢复副本。epoch 在恢复时更换，避免历史草稿写入恢复后的工作区。
-- src/app.tsx 为启动、导航、列表、计划和备份。src/editor.tsx 负责表单、确认、附件、冲突与历史。src/app.css 为响应式样式。
-- build.mjs 构建静态文件和图标，按内容注入 sw.js 缓存版本。serve.mjs 只提供白名单文件。保持来源 http://127.0.0.1:41740/ 稳定。
-- 验收步骤见 README.md。运行安装测试前确认使用临时浏览器配置。更新后关闭所有旧窗口。任何迁移前先备份，不直接改用户库。
-- 交付 zip 只含运行文件。源代码在仓库根目录，输出与浏览器资料被 Git 忽略。无 npm 的开发环境可从官方分发安装 Node.js LTS 与 npm。
+
+先读 AGENTS.md、PROJECT_STATE.md 和 PLAN.md。当前本地工作在 feature/v0.2-sync。公开源仓库为 Lain-coder/dieji。推送 main 会发布 GitHub Pages，请在用户确认本次发布后再执行。仓库中不保存凭据、用户记录和同步目录。
+
+## 代码入口
+
+- src/model.ts 定义 dieji-1 数据格式、示例、编辑合并与备份校验。src/editor.tsx 管理评论、版本、正式确认及草稿保护。保留确认时的实际版本内容和标题。
+- src/store.ts 分开示例库、正式库，管理旧库迁移、修订号检查、恢复副本、变更和待发队列。恢复时同时更换本机 epoch 和同步 stream。旧版 active 值保留作恢复，禁止当作最新项目读取。
+- src/sync/protocol.ts 处理不可变操作、字段合并、冲突、确认快照与附件摘要。src/sync/contract.ts 定义驱动协议，providers.ts 注册连接流程，drivers.ts 完成拉取、写入与回执校验。directory.ts 为可用的目录驱动，objects.ts 是经模拟测试的条件写入适配层。
+- src/app.tsx 负责启动、导航、项目、计划、备份和状态入口。src/sync/panel.tsx 负责连接、切换、导入预览与冲突处理。src/app.css 定义响应式样式。
+- build.mjs 构建静态文件、图标和版本化的 sw.js。serve.mjs 仅服务 dist 白名单文件。41740 是常规地址，41741 是隔离预览。同一目录的运行服务会立即读到新的 dist，旧版仍在使用时请在独立目录构建。
+
+## 验证和后续
+
+按 README.md 测试。有 v0.1 构建时，运行 `node update-test.mjs <旧版dist目录>`，同时核对旧项目导出和已确认快照附件下载。测试浏览器必须使用临时配置，文件夹测试通过浏览器私有目录完成。实际网盘、移动真机及第三方 API 仍需单独验收。
+
+扩展驱动前读 docs/SYNC.md。先验证授权、条件写入或追加语义、限流、断开与未知版本，再开放入口。同步包和普通 JSON 的用途不同，禁止把普通恢复改成自动连接或推送。

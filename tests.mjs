@@ -1,7 +1,10 @@
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-const url = "http://127.0.0.1:41740/";
+const url =
+  process.env.DIEJI_PREVIEW === "1"
+    ? "http://127.0.0.1:41741/"
+    : "http://127.0.0.1:41740/";
 const profile = fs.mkdtempSync(
   (fs.mkdirSync("work", { recursive: true }), "work/browser-"),
 );
@@ -67,13 +70,11 @@ async function backup() {
   return data;
 }
 const restore = async (data) =>
-  p
-    .locator("input[type=file]")
-    .setInputFiles({
-      name: "backup.json",
-      mimeType: "application/json",
-      buffer: Buffer.from(JSON.stringify(data)),
-    });
+  p.locator("input[type=file]").setInputFiles({
+    name: "backup.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(data)),
+  });
 try {
   await launch();
   await text("打开工作区").waitFor();
@@ -163,13 +164,11 @@ try {
   await field("标题", "设计稿");
   await field("版本号", "r1");
   await field("版本说明 / 来源", "最初版本");
-  await p
-    .locator("dialog input[type=file]")
-    .setInputFiles({
-      name: "test.txt",
-      mimeType: "text/plain",
-      buffer: Buffer.from("test"),
-    });
+  await p.locator("dialog input[type=file]").setInputFiles({
+    name: "test.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("test"),
+  });
   await save();
   await nav(3);
   await click("新建讨论");
@@ -209,6 +208,11 @@ try {
   await other.locator("dialog").waitFor({ state: "hidden" });
   await input("状态").selectOption("已完成");
   await save();
+  // BroadcastChannel removes completed tasks from the other overview immediately.
+  await other
+    .getByText("离线交付", { exact: true })
+    .waitFor({ state: "hidden" });
+  await other.locator("nav button").nth(1).click();
   await other.getByText("离线交付", { exact: true }).click();
   await other.getByLabel("模块", { exact: true }).fill("其他窗口");
   await click("离线交付");

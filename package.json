@@ -1,13 +1,13 @@
 {
   "name": "dieji-local",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "license": "MIT",
   "type": "module",
   "scripts": {
     "build": "tsc && node build.mjs",
     "start": "node serve.mjs",
-    "test": "node tests.mjs"
+    "test": "node sync-test.mjs && node tests.mjs && node sync-browser-test.mjs"
   },
   "dependencies": {
     "lucide-react": "0.562.0",
