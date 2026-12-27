@@ -31,6 +31,7 @@ import {
   Archive,
   ChevronDown,
   MonitorDown,
+  Info,
   HardDrive,
   Link2,
   Milestone,
@@ -50,6 +51,7 @@ import {
   type Kind,
 } from "./model";
 import { read, write, subscribe, recoveryCopy } from "./store";
+import { downloadJson, packaged, platform, version } from "./client";
 import { SyncPanel, useSync } from "./sync/panel";
 import { Editor, Modal, message, stamp } from "./editor";
 import "./app.css";
@@ -71,6 +73,7 @@ const icons = [
 ];
 const kinds: Kind[] = ["task", "task", "task", "note", "asset", "member"];
 const last = "dieji:last:v1";
+const appInfo = packaged ? "关于迭记" : "安装迭记";
 type Scope = Space["scope"];
 function Brand() {
   return (
@@ -89,6 +92,26 @@ function Status({ s }: { s: string }) {
 }
 function Empty({ children }: { children: ReactNode }) {
   return <div className="empty">{children}</div>;
+}
+function LicenseNotices() {
+  const [text, setText] = useState("");
+  return (
+    <details
+      onToggle={async (event) => {
+        if (!event.currentTarget.open || text) return;
+        try {
+          const response = await fetch("./notices.txt");
+          if (!response.ok) throw Error();
+          setText(await response.text());
+        } catch {
+          setText("未能读取应用内的许可文件。请检查安装包是否完整。");
+        }
+      }}
+    >
+      <summary>开源许可与第三方声明</summary>
+      <p style={{ whiteSpace: "pre-wrap", fontSize: 12 }}>{text}</p>
+    </details>
+  );
 }
 function remember(scope?: Scope) {
   try {
@@ -119,7 +142,7 @@ function App() {
     [archive, arch] = useState(false);
   const [install, offer] = useState<Install>(),
     [offline, net] = useState(!navigator.onLine),
-    [cached, cache] = useState(false),
+    [cached, cache] = useState(packaged),
     [update, upgrade] = useState(false),
     [stale, changed] = useState(false);
   const [restore, preview] = useState<Space>(),
@@ -211,6 +234,7 @@ function App() {
     const online = () => net(!navigator.onLine);
     window.addEventListener("online", online);
     window.addEventListener("offline", online);
+    if (packaged) return;
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
       offer(e as Install);
@@ -316,13 +340,7 @@ function App() {
     mark("已保存到本机");
   }
   function backup(s: Space) {
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(
-      new Blob([JSON.stringify(s)], { type: "application/json" }),
-    );
-    a.download = "dieji-" + s.scope + "-" + day() + ".json";
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+    downloadJson(s, "dieji-" + s.scope + "-" + day() + ".json");
   }
   const pickFile = (
     <label className="upload">
@@ -380,7 +398,7 @@ function App() {
                 backup: "数据与备份",
                 sync: "数据与同步",
                 switch: "切换工作区",
-                install: "安装迭记",
+                install: appInfo,
               } as Record<string, string>
             )[panel]
           }
@@ -542,7 +560,34 @@ function App() {
                 )}
               </>
             )}
-            {panel === "install" && (
+            {panel === "install" && packaged && (
+              <>
+                <Brand />
+                <p>
+                  {platform === "windows" ? "Windows" : "Android"} 体验版 · v
+                  {version}
+                </p>
+                <p>
+                  应用和项目保存在本机，断网也能使用。网页版与此应用各自保存数据。
+                </p>
+                <p>
+                  从网页版迁移时，在原项目中选择「数据与同步 →
+                  导出同步包」，再在此应用的开始页选择「从其他设备加入」。
+                </p>
+                <p>
+                  更换设备或卸载前请先导出备份。同步包会保留完整的修改历史和附件。
+                </p>
+                <a
+                  href="https://github.com/Lain-coder/dieji"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  查看开源项目 ↗
+                </a>
+                <LicenseNotices />
+              </>
+            )}
+            {panel === "install" && !packaged && (
               <>
                 <p>
                   {cached
@@ -621,8 +666,8 @@ function App() {
           <div className="line">
             {!exists && pickFile}
             <button onClick={() => show("install")}>
-              <MonitorDown />
-              安装迭记
+              {packaged ? <Info /> : <MonitorDown />}
+              {appInfo}
             </button>
           </div>
           {failedStartup && (
@@ -853,8 +898,8 @@ function App() {
               show("install");
             }}
           >
-            <MonitorDown />
-            安装迭记
+            {packaged ? <Info /> : <MonitorDown />}
+            {appInfo}
           </button>
           <small>
             {offline ? <CloudOff /> : <HardDrive />}

@@ -1,4 +1,5 @@
 import { id, now } from "../model";
+import { platform } from "../client";
 import {
   requireSync,
   digest,
@@ -22,6 +23,7 @@ type PickerWindow = Window & {
   showDirectoryPicker?: (opts: { mode: "readwrite" }) => Promise<Directory>;
 };
 export const supportsDirectory = () =>
+  platform !== "android" &&
   typeof (window as PickerWindow).showDirectoryPicker === "function";
 export async function pickDirectory() {
   const picker = (window as PickerWindow).showDirectoryPicker;

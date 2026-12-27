@@ -4,3 +4,11 @@ outputs/
 dist/
 .env*
 *.log
+native/windows/bin/
+native/windows/obj/
+*.p12
+*.jks
+*.keystore
+*.pfx
+*.apk
+*.dpapi

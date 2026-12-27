@@ -10,6 +10,7 @@ import {
   Unplug,
 } from "lucide-react";
 import { type Space, type Fields } from "../model";
+import { downloadJson, packaged } from "../client";
 import {
   configure,
   disconnect,
@@ -175,14 +176,10 @@ function describe(s: State, c: Conflict, option: Option) {
   );
 }
 function download(s: State) {
-  const blob = new Blob([JSON.stringify(s.journal)], {
-    type: "application/json",
-  });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "dieji-" + s.journal.stream.slice(0, 8) + ".dieji.json";
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+  downloadJson(
+    s.journal,
+    "dieji-" + s.journal.stream.slice(0, 8) + ".dieji.json",
+  );
 }
 export function SyncPanel({
   data: s,
@@ -262,7 +259,9 @@ export function SyncPanel({
                 ? s.pending.length
                   ? "有 " + s.pending.length + " 条变更待写入"
                   : "没有待写入的变更"
-                : "未连接同步服务，所有数据仅保存在此浏览器。"}
+                : packaged
+                  ? "未连接同步服务，项目仅保存在此应用中。"
+                  : "未连接同步服务，所有数据仅保存在此浏览器。"}
             </small>
             {link?.last && <small>上次写入或核对 · {stamp(link.last)}</small>}
           </div>
@@ -441,8 +440,9 @@ export function SyncPanel({
             ))
           ) : (
             <p>
-              此浏览器未提供可用的同步服务。可使用下方同步包，或在桌面版
-              Chrome、Edge 中连接文件夹。
+              {packaged
+                ? "可使用下方同步包与其他设备交换修改。"
+                : "此浏览器未提供可用的同步服务。可使用下方同步包，或在桌面版 Chrome、Edge 中连接文件夹。"}
             </p>
           )}
         </section>

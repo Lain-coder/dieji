@@ -22,6 +22,7 @@ import {
   type EventLog,
 } from "./model";
 import { same } from "./sync/protocol";
+import { platform } from "./client";
 export const stamp = (iso: string) =>
   new Date(iso).toLocaleString("zh-CN", {
     year: "numeric",
@@ -126,6 +127,10 @@ export function Editor({
       e.preventDefault();
       e.returnValue = true;
     };
+    if (platform === "windows") {
+      document.documentElement.setAttribute("data-draft", "");
+      return () => document.documentElement.removeAttribute("data-draft");
+    }
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty]);
