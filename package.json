@@ -1,0 +1,25 @@
+{
+  "name": "dieji-local",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc && node build.mjs",
+    "start": "node serve.mjs",
+    "test": "node tests.mjs"
+  },
+  "dependencies": {
+    "lucide-react": "0.562.0",
+    "react": "19.2.4",
+    "react-dom": "19.2.4"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.7",
+    "@types/react-dom": "19.2.3",
+    "esbuild": "0.27.2",
+    "playwright": "1.57.0",
+    "pngjs": "7.0.0",
+    "prettier": "3.6.2",
+    "typescript": "5.9.3"
+  }
+}
