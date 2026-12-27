@@ -262,8 +262,15 @@ try {
   assert.deepEqual(await backup(), demo);
   await p.locator(".switch").click();
   await click("进入本地项目");
+  // The switch reads IndexedDB asynchronously. Verify the selected project
+  // before disconnecting, and verify that the same project reopens offline.
+  const localProject = p
+    .locator(".switch")
+    .getByText("验收工作台", { exact: true });
+  await localProject.waitFor();
   await ctx.setOffline(true);
   await p.reload();
+  await localProject.waitFor();
   await nav(1);
   await click("离线交付");
   await field("添加评论", "断网保存");
