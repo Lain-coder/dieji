@@ -1,6 +1,6 @@
 # 接续开发
 
-先读 AGENTS.md、PROJECT_STATE.md 和 PLAN.md。公开仓库为 Lain-coder/dieji。核对当前分支与 main 的差异，独立客户端体验包位于本地 feature/native-preview，尚未公开。推送 main 会发布 GitHub Pages，请按用户当轮的授权范围执行。仓库中不保存凭据、用户记录和同步目录。
+先读 AGENTS.md、PROJECT_STATE.md 和 PLAN.md。公开仓库为 Lain-coder/dieji。客户端开发分支为 feature/native-preview，首个公开体验包对应 v0.2.0-native-preview.1（cb0345c）。推送 main 会发布 GitHub Pages，请按用户当轮的授权范围执行。仓库中不保存凭据、用户记录和同步目录。
 
 ## 代码入口
 

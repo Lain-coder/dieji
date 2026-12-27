@@ -2,6 +2,10 @@
 
 [Public version](https://lain-coder.github.io/dieji/) · [中文](README.md) · [MIT](LICENSE)
 
+**Client preview** · [Windows x64 EXE](https://github.com/Lain-coder/dieji/releases/download/v0.2.0-native-preview.1/Dieji-0.2.0-Windows-x64-preview.exe) · [Android APK](https://github.com/Lain-coder/dieji/releases/download/v0.2.0-native-preview.1/Dieji-0.2.0-Android-preview.apk) · [Release notes and checksums](https://github.com/Lain-coder/dieji/releases/tag/v0.2.0-native-preview.1)
+
+The portable Windows executable is unsigned. The Android preview is signed with a preview key and awaits testing on a physical device. Each app has its own local workspace. To bring an existing project across, export a sync file from the original device and select **从其他设备加入** on the new device.
+
 Dieji is a local-first project notebook for independent developers and small teams. Follow a task back to the discussion that shaped it and see the exact material version used when the decision was confirmed. The current interface is in Simplified Chinese.
 
 ![Project overview with fictional demo records](docs/overview.png)

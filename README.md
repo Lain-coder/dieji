@@ -2,6 +2,10 @@
 
 [公开版](https://lain-coder.github.io/dieji/) · [English](README.en.md) · [版本记录](CHANGELOG.md) · [MIT 许可](LICENSE)
 
+**独立客户端体验版**　[Windows x64 EXE](https://github.com/Lain-coder/dieji/releases/download/v0.2.0-native-preview.1/Dieji-0.2.0-Windows-x64-preview.exe) · [Android APK](https://github.com/Lain-coder/dieji/releases/download/v0.2.0-native-preview.1/Dieji-0.2.0-Android-preview.apk) · [安装、迁移与校验值](https://github.com/Lain-coder/dieji/releases/tag/v0.2.0-native-preview.1) · [构建说明](native/README.md)
+
+Windows 版免安装，尚未进行代码签名。安卓包使用体验签名，尚未完成真机验证。已有网页项目请先导出同步包，在客户端首次启动时选择「从其他设备加入」。各端分别保存数据，可手动交换同步包。
+
 迭记是一款本地优先的开源项目管理工具。打开一条已完成的任务，可以回到最初的讨论，查看谁确认了结论，以及当时采用了哪一版资料。
 
 **v0.2.0** 新增跨设备同步包、可选的文件夹同步和冲突处理。电脑和手机都可以[打开迭记](https://lain-coder.github.io/dieji/)。从 0.1 升级前建议在「数据与备份」导出 JSON。看到更新提示后，保存修改并关闭所有迭记窗口和标签页，再从原地址打开。请勿清除网站数据。详见[数据与同步指南](docs/SYNC.md)。
